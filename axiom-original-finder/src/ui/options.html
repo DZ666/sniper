@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Axiom Original Finder — настройки</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; max-width: 520px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; }
+    .error { color: #c62828; font-size: 12px; min-height: 1em; }
+    #status { margin-left: 8px; color: #2e7d32; }
+  </style>
+</head>
+<body>
+  <h1>Настройки</h1>
+  <form id="form" novalidate>
+    <div class="field">
+      <label><input type="checkbox" name="enabled"> Включено</label>
+      <div class="error" data-error="enabled"></div>
+    </div>
+    <div class="field">
+      <label>Порог капитализации, $ <input type="number" name="mcThresholdUsd" step="any"></label>
+      <div class="error" data-error="mcThresholdUsd"></div>
+    </div>
+    <div class="field">
+      <label>Похожесть описания (0.3–1.0) <input type="number" name="descriptionThreshold" step="0.05" min="0.3" max="1"></label>
+      <div class="error" data-error="descriptionThreshold"></div>
+    </div>
+    <div class="field">
+      <label>Возраст при совпавшем лоре, дней (0–365) <input type="number" name="minOriginalAgeDays" step="1" min="0" max="365"></label>
+      <div class="error" data-error="minOriginalAgeDays"></div>
+    </div>
+    <div class="field">
+      <label>Возраст сбонженного без лора, дней (0–365) <input type="number" name="minAgeBondedDays" step="1" min="0" max="365"></label>
+      <div class="error" data-error="minAgeBondedDays"></div>
+    </div>
+    <div class="field">
+      <label>Возраст при совпадении только имени, дней (0–365) <input type="number" name="minAgeNameDays" step="1" min="0" max="365"></label>
+      <div class="error" data-error="minAgeNameDays"></div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="ignoreCase"> Игнорировать регистр</label>
+      <div class="error" data-error="ignoreCase"></div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="checkImage"> Проверять картинку</label>
+      <div class="error" data-error="checkImage"></div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="sound"> Звук</label>
+      <div class="error" data-error="sound"></div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="logOnPage"> Журнал на странице</label>
+      <div class="error" data-error="logOnPage"></div>
+    </div>
+    <div class="field">
+      <label><input type="checkbox" name="logShowAll"> Показывать в журнале всё</label>
+      <div class="error" data-error="logShowAll"></div>
+    </div>
+    <div class="field">
+      <label>Суммы покупки, SOL (через запятую, до 5; дробная часть через точку) <input type="text" name="buyAmountsSol"></label>
+      <div class="error" data-error="buyAmountsSol"></div>
+    </div>
+    <div class="field">
+      <label>Проценты продажи (через запятую, 1–5 чисел) <input type="text" name="sellPercents"></label>
+      <div class="error" data-error="sellPercents"></div>
+    </div>
+    <button type="submit">Сохранить</button><span id="status"></span>
+  </form>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

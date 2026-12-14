@@ -1,0 +1,25 @@
+{
+  "_note": "Снято 2026-12-12 с axiom.trade/pulse, колонка New Pairs, из React-props строк (см. RECON.md). tokenProps — props компонента с tokenAddress/tokenTicker/pairAddress; metricProps — props компонентов с полями metric/value внутри той же строки.",
+  "rows": [
+    {
+      "tokenProps": { "tokenAddress": "ESmap9deS3ui78q8gsVTAGEPNTp5uHSPnFRoFy99pump", "pairAddress": "2Dzmy5V88PBokuVgyLog2fw6trmfAdCtNcrWeqrz4KV6", "tokenName": "Pray for Serbia", "tokenTicker": "SERBIA", "protocol": "Pump", "chain": "sol" },
+      "metricProps": [ { "metric": "volume", "value": 17081.345 }, { "metric": "marketCap", "value": 9780.445 } ]
+    },
+    {
+      "tokenProps": { "tokenAddress": "CL7bDmaLreo6kuKsuWSfxDg7pPHZi9JwTUpskxzupump", "pairAddress": "2J7RPaX71J9EmKVfunFD1TMk94fSrpmRFxNk2qVjSNDi", "tokenName": "Mrs White the Squirrel", "tokenTicker": "WHITE", "protocol": "Pump", "chain": "sol" },
+      "metricProps": [ { "metric": "volume", "value": 25350.357 }, { "metric": "marketCap", "value": 5648.36 } ]
+    },
+    {
+      "tokenProps": { "tokenAddress": "2cQ8EGFiBeGTYk5AZUf67KpBcacVLnNMeA9MT2oK7vQK", "pairAddress": "2SW8mnA9nn58w9dTcYVx1LNP9oQYf6yUqSeeYC4YoRbc", "tokenName": "The Promptoor", "tokenTicker": "Promptoor", "protocol": "Pump", "chain": "sol" },
+      "metricProps": [ { "metric": "volume", "value": 80805.558 }, { "metric": "marketCap", "value": 7262.425 } ]
+    },
+    {
+      "tokenProps": { "tokenAddress": "BctAxJE6qwqPBa78pjNRu6anG7XkoGVLrkqq2Lr7ETCH", "pairAddress": "2uY7dsh6USLaAgMtqPw6tThQ8XbjTtP4HUBNdREV4RmL", "tokenName": "The First Bitcoin Cat", "tokenTicker": "ANGRY", "protocol": "Pump", "chain": "sol" },
+      "metricProps": [ { "metric": "marketCap", "value": 9821 } ]
+    },
+    {
+      "tokenProps": { "tokenAddress": "BYLsYRtaK5Rtawk5TZQJKwwRUGHucv1TkU6tcrEodJX8", "pairAddress": "4W3TaMJVjPDopGtQBD4gNuYwicuin41nSZzHtXqrjKvM", "tokenName": "GPT-6.3 Astra", "tokenTicker": "GPT6.3", "protocol": "Pump", "chain": "sol" },
+      "metricProps": [ { "metric": "volume", "value": 1200 } ]
+    }
+  ]
+}

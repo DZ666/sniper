@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Axiom Original Finder — журнал</title>
+  <style>
+    body { font: 12px/1.4 system-ui, sans-serif; margin: 8px; width: 640px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #ddd; vertical-align: top; }
+    .bar { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .empty { color: #888; padding: 8px 0; }
+    .buy { border-color: #2e7d32; color: #2e7d32; }
+    .sell { border-color: #c62828; color: #c62828; }
+    .buy, .sell { font-size: 10px; padding: 0 4px; margin: 0 3px 2px 0; }
+    #tradeStatus { color: #c62828; }
+    .copy { font-size: 10px; padding: 0 3px; margin-left: 3px; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <strong>Журнал</strong>
+    <span>Нераспознанных строк: <span id="unparsed">0</span></span>
+    <button id="clear" type="button">Очистить</button>
+    <label><input type="checkbox" id="logOnPage"> Журнал на странице</label>
+    <label><input type="checkbox" id="logShowAll"> Показывать всё</label>
+    <a href="#" id="options">Настройки</a>
+  </div>
+  <div id="tradeStatus"></div>
+  <div id="buyHint" hidden>Суммы покупки не заданы — впишите их в настройках.</div>
+  <table>
+    <thead>
+      <tr><th>Время</th><th>Токен</th><th>Капа</th><th>Статус</th><th>Оригинал</th><th>ms</th><th>Сделка</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="empty" class="empty" hidden>Записей нет</div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

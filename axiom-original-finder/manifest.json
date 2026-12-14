@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Axiom Original Finder",
+  "version": "0.1.0",
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://axiom.trade/*",
+    "https://frontend-api-v3.pump.fun/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://axiom.trade/*"],
+      "js": ["src/content/page-hook.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://axiom.trade/*"],
+      "js": ["src/content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/lib/*.js", "src/content/overlay.js", "src/content/trade.js"],
+      "matches": ["https://axiom.trade/*"]
+    }
+  ],
+  "options_page": "src/ui/options.html",
+  "action": {
+    "default_popup": "src/ui/popup.html"
+  }
+}
