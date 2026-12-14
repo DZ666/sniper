@@ -5,7 +5,7 @@ import { parseList } from '../lib/trade.js';
 const form = document.getElementById('form');
 const status = document.getElementById('status');
 const BOOLEAN_FIELDS = ['enabled', 'ignoreCase', 'checkImage', 'sound', 'logOnPage', 'logShowAll'];
-const NUMBER_FIELDS = ['mcThresholdUsd', 'descriptionThreshold', 'minOriginalAgeDays', 'minAgeBondedDays', 'minAgeNameDays'];
+const NUMBER_FIELDS = ['feesThresholdSol', 'descriptionThreshold', 'minOriginalAgeDays', 'minAgeBondedDays', 'minAgeNameDays'];
 const LIST_FIELDS = ['buyAmountsSol', 'sellPercents'];
 
 function showErrors(errors) {

@@ -673,3 +673,44 @@
 - [x] 21.9 Проверки (кодер): `npm test`; `node --check` на изменённые js; `openspec validate add-original-token-finder --strict`.
 
   Живая проверка после 21.6 (основная сессия): «Claude Buddies» → `found`, оригинал 5uDr…pump (`ticker, bonded`), сбонжен, `dexPaid: true`; 2406 ms.
+
+## 22. Срабатывание по fees вместо капитализации; голубая рамка на строке
+
+Решение Данила 2026-12-14 по просьбе тестера («ищет не по капитализации, а по fees»; «подсвечивает квадратом новую пару, когда fees больше заданного»). Спека: «Наблюдение за колонкой New Pairs», «Срабатывание по порогу fees», «Рамка новой пары по fees», «Настройки»; design D2, D3, D7. Разведка живой страницы 2026-12-14: числа fees в props нет; компонент метрики «F» имеет props `{ chain, className, isLargeText, isMigrating, metricColors, size, source }`, `source = { chain, pulseTable, pairAddress }`, текст первого хост-узла — «F6.96», «F2.56», «F13.45»; от хост-узла до props токена 13 уровней.
+
+Не трогать: поиск оригинала (`finder.js`, `match.js`, источники), service worker, сделки (`trade.js`, `src/lib/trade.js`), карточки и журнал (`overlay.js`, `log.js`, `log-format.js`), `popup.*`, `manifest.json`, фикстуры `test/fixtures/*`. `mcUsd` по-прежнему считывается и передаётся как раньше — только для показа.
+
+- [x] 22.1 `src/lib/axiom-feed.js`:
+  - `rowFromProps`: после расчёта `mcUsd` — `let feesSol = null; const fees = metrics.find((m) => m && m.metric === 'fees'); if (fees && typeof fees.value === 'number' && Number.isFinite(fees.value) && fees.value >= 0) feesSol = fees.value;` В возвращаемый объект после `mcUsd` добавить `feesSol`. Значение не округлять.
+  - Новая экспортируемая `parseFeesText(text)`: не строка → `null`; `const s = text.replace(/\s+/g, '').replace(/,/g, '');` если `s` не начинается с заглавной `F` → `null`; остаток после `F` разобрать `/^(\d+(?:\.\d+)?)([KM])?$/i`; нет совпадения → `null`; иначе `Number(m[1]) * ({ K: 1e3, M: 1e6 }[(m[2] || '').toUpperCase()] || 1)`. Комментарий: `// Parses pair fees text from the row, e.g. "F6.96" -> 6.96 SOL (design D2).`
+  - Обновить комментарий над `rowFromProps`, если он перечисляет поля.
+
+- [x] 22.2 `src/content/page-hook.js`:
+  - Копия `rowFromProps` — привести к тексту из 22.1 один в один. Добавить копию `parseFeesText` с комментарием `// копия src/lib/axiom-feed.js: parseFeesText`.
+  - Новая функция `isFeesProps(p)`: `return p && typeof p === 'object' && p.source && typeof p.source === 'object' && typeof p.source.pairAddress === 'string';`
+  - `scan`, внутри `if (!tokenProps) { ... }`: блок `if (isMetricProps(props)) { ... }` оставить как есть и продолжить его веткой `else if (isFeesProps(props)) { const fees = parseFeesText(hostText(fiber)); if (typeof fees === 'number') metrics.push({ metric: 'fees', value: fees }); }`. Строку `if (isTokenProps(props)) tokenProps = props;` не трогать.
+  - `scan`: в ветке `if (typeof props.rowTokenAddress === 'string')` перед `break` запомнить хост-узел строки: `const host = firstHost(fiber); if (host && !rowHosts.has(host)) rowHosts.set(host, props.rowTokenAddress);` где `rowHosts = new Map()` создаётся в начале `scan` (DOM-узел → mint), а `firstHost(fiber)` — новая функция: `let host = fiber.child; while (host && typeof host.type !== 'string') host = host.child; return host && host.stateNode && host.stateNode.setAttribute ? host.stateNode : null;`
+  - `scan`: `rows.push` — только при `row && row.feesSol !== null` (вместо `mcUsd`); счёт `unparsed` — `!parsed.get(mint) || parsed.get(mint).feesSol === null`.
+  - Метки. Удалить функцию `mark(mint)`. Добавить на уровне модуля: `const MAX_OG_MARKS = 500; const ogMarks = new Set(); let feesMarks = new Set(); let lastRowHosts = new Map();` и функцию `applyMarks()`: `ensureStyle();` затем для каждой пары `[node, mint]` из `lastRowHosts`: `data-aof-og` = `'1'` если `ogMarks.has(mint)`, иначе `removeAttribute`; `data-aof-fees` — так же по `feesMarks`; затем со всех элементов `document.querySelectorAll('[data-aof-og],[data-aof-fees]')`, которых нет среди ключей `lastRowHosts`, снять оба атрибута. В конце `scan` (после `postMessage`): `lastRowHosts = rowHosts; applyMarks();`
+  - Обработчик `message`: `kind === 'mark'` и `typeof data.mint === 'string'` → `ogMarks.delete(data.mint); ogMarks.add(data.mint); if (ogMarks.size > MAX_OG_MARKS) ogMarks.delete(ogMarks.values().next().value); applyMarks();`. Новый `kind === 'feesMarks'` и `Array.isArray(data.mints)` → `feesMarks = new Set(data.mints.filter((m) => typeof m === 'string')); applyMarks();`. Проверку `e.source !== window` и `data.__aof === 1` оставить.
+  - `ensureStyle`: текст стиля — `'[data-aof-fees]{outline:2px solid #4fc3f7;outline-offset:-2px}[data-aof-og]{outline:2px solid #f5c542;outline-offset:-2px}'` (порядок важен: `og` перекрывает `fees`).
+  - Сетевых запросов и кликов в файле по-прежнему нет.
+
+- [x] 22.3 `src/lib/threshold.js`: поведение не менять. Переименовать параметр `mcUsd` → `value` и поле записи `mc` → `value` (во всех местах файла); комментарий-шапка: `// Threshold tracker (pair fees, SOL): fires once per mint (design D7).`
+
+- [x] 22.4 `src/lib/settings.js`: в `DEFAULTS` заменить `mcThresholdUsd: 5000` на `feesThresholdSol: 1` (на том же месте). В `validate` ветку `mcThresholdUsd` заменить веткой `feesThresholdSol`: ошибка, если `typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 10000`; текст `'Порог fees — число больше 0 и не больше 10 000 SOL'`.
+
+- [x] 22.5 Страница настроек: `src/ui/options.html` — поле `mcThresholdUsd` заменить на `<label>Порог fees, SOL <input type="number" name="feesThresholdSol" step="any"></label>` и `<div class="error" data-error="feesThresholdSol"></div>`. `src/ui/options.js` — в `NUMBER_FIELDS` `'mcThresholdUsd'` → `'feesThresholdSol'`.
+
+- [x] 22.6 `src/content/content.js`:
+  - Новая функция рядом с `trigger`: `function postFeesMarks() { const mints = settings.enabled ? lastRows.filter((r) => typeof r.feesSol === 'number' && r.feesSol >= settings.feesThresholdSol).map((r) => r.mint) : []; window.postMessage({ __aof: 1, kind: 'feesMarks', mints }, location.origin); }`
+  - Обработчик снимка: `tracker.update(row.mint, row.feesSol, settings.feesThresholdSol)` вместо `mcUsd`/`mcThresholdUsd`; после цикла `for` вызвать `postFeesMarks();`.
+  - `chrome.storage.onChanged`, ветка `sync`: `prevThreshold = settings.feesThresholdSol`; сразу после `settings = await settingsMod.load();` вызвать `postFeesMarks();`; сравнение и `tracker.recheck` — по `settings.feesThresholdSol`. Остальное в ветке без изменений.
+
+- [x] 22.7 Тесты:
+  - `test/axiom-feed.test.js`: `parseFeesText` — `'F6.96'` → 6.96; `'F 2.559'` → 2.559; `'F1.2K'` → 1200; `'F13'` → 13; `'F'` → `null`; `'TX12'` → `null`; `'MC$5K'` → `null`; `'f6.96'` → `null`; `null` → `null`. `rowFromProps` с метриками `[{ metric: 'marketCap', value: 9780 }, { metric: 'fees', value: 2.559 }]` → `feesSol === 2.559`, `mcUsd === 9780`; без метрики `fees` → `feesSol === null`; `fees` с `NaN` → `null`. Существующие тесты не менять.
+  - `test/settings.test.js`: в ожидаемых значениях по умолчанию `mcThresholdUsd: 5000` → `feesThresholdSol: 1`; проверки `mcThresholdUsd` переписать на `feesThresholdSol`: `-5`, `0`, `10001`, `NaN`, `'2'` → не `ok` (для `-5` есть `errors.feesThresholdSol`); `2.5` и `10000` → `ok`; `validate({ mcThresholdUsd: 5000 }).ok === false`.
+  - `test/threshold.test.js` не менять, должен проходить.
+  - Если в тестах есть проверка, что копии в `page-hook.js` совпадают с `src/lib/axiom-feed.js`, она должна проходить без правки самой проверки.
+
+- [x] 22.8 Проверки (кодер): `npm test`; `node --check` на каждый изменённый js; `grep -rn "mcThresholdUsd" src` — пусто (в `test` остаётся только проверка из 22.7, что старый ключ отклоняется); `grep -rn "fetch(\|\.click()" src/content/page-hook.js` — пусто; `openspec validate add-original-token-finder --strict` (из корня `Crypto`).

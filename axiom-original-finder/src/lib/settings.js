@@ -1,7 +1,7 @@
 // Settings defaults, validation and chrome.storage.sync access (design D9).
 export const DEFAULTS = {
   enabled: true,
-  mcThresholdUsd: 5000,
+  feesThresholdSol: 1,
   descriptionThreshold: 0.6,
   ignoreCase: false,
   checkImage: true,
@@ -21,9 +21,9 @@ export function validate(partial) {
   const errors = {};
   const input = partial && typeof partial === 'object' ? partial : {};
   for (const [key, value] of Object.entries(input)) {
-    if (key === 'mcThresholdUsd') {
-      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 1e9) {
-        errors[key] = 'Порог — число больше 0 и не больше 1 000 000 000';
+    if (key === 'feesThresholdSol') {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 10000) {
+        errors[key] = 'Порог fees — число больше 0 и не больше 10 000 SOL';
       }
     } else if (key === 'descriptionThreshold') {
       if (typeof value !== 'number' || !Number.isFinite(value) || value < 0.3 || value > 1.0) {

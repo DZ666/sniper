@@ -132,14 +132,22 @@
     send({ type: 'trigger', token: row });
   }
 
+  function postFeesMarks() {
+    const mints = settings.enabled
+      ? lastRows.filter((r) => typeof r.feesSol === 'number' && r.feesSol >= settings.feesThresholdSol).map((r) => r.mint)
+      : [];
+    window.postMessage({ __aof: 1, kind: 'feesMarks', mints }, location.origin);
+  }
+
   window.addEventListener('message', (e) => {
     if (e.source !== window) return;
     const data = e.data;
     if (!data || data.__aof !== 1 || data.kind !== 'rows') return;
     lastRows = Array.isArray(data.rows) ? data.rows.filter((row) => isSolanaRow(row)) : [];
     for (const row of lastRows) {
-      if (tracker.update(row.mint, row.mcUsd, settings.mcThresholdUsd) && settings.enabled) trigger(row);
+      if (tracker.update(row.mint, row.feesSol, settings.feesThresholdSol) && settings.enabled) trigger(row);
     }
+    postFeesMarks();
     // Sent every 10 s even when 0, so the log shows the current snapshot.
     if (Date.now() - lastUnparsedAt >= UNPARSED_INTERVAL_MS) {
       lastUnparsedAt = Date.now();
@@ -179,12 +187,13 @@
       return;
     }
     if (area !== 'sync') return;
-    const prevThreshold = settings.mcThresholdUsd;
+    const prevThreshold = settings.feesThresholdSol;
     settings = await settingsMod.load();
+    postFeesMarks();
     refreshLog();
     refreshCards(true);
-    if (settings.mcThresholdUsd !== prevThreshold) {
-      const mints = tracker.recheck(settings.mcThresholdUsd);
+    if (settings.feesThresholdSol !== prevThreshold) {
+      const mints = tracker.recheck(settings.feesThresholdSol);
       if (!settings.enabled) return;
       for (const mint of mints) {
         const row = lastRows.find((r) => r.mint === mint);

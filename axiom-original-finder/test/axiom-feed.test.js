@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rowFromProps, parseMcText, isSolanaRow } from '../src/lib/axiom-feed.js';
+import { rowFromProps, parseMcText, parseFeesText, isSolanaRow } from '../src/lib/axiom-feed.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/axiom-rows.json', import.meta.url), 'utf8'));
 
@@ -37,6 +37,33 @@ test('parseMcText gives null for unparsable text', () => {
   assert.equal(parseMcText('MC$—'), null);
   assert.equal(parseMcText(''), null);
   assert.equal(parseMcText(null), null);
+});
+
+test('parseFeesText reads fees text', () => {
+  assert.equal(parseFeesText('F6.96'), 6.96);
+  assert.equal(parseFeesText('F 2.559'), 2.559);
+  assert.equal(parseFeesText('F1.2K'), 1200);
+  assert.equal(parseFeesText('F13'), 13);
+});
+
+test('parseFeesText gives null for unparsable text', () => {
+  assert.equal(parseFeesText('F'), null);
+  assert.equal(parseFeesText('TX12'), null);
+  assert.equal(parseFeesText('MC$5K'), null);
+  assert.equal(parseFeesText('f6.96'), null);
+  assert.equal(parseFeesText(null), null);
+});
+
+test('rowFromProps reads feesSol from the fees metric', () => {
+  const tokenProps = fixture.rows[0].tokenProps;
+  const row = rowFromProps(tokenProps, [
+    { metric: 'marketCap', value: 9780 },
+    { metric: 'fees', value: 2.559 },
+  ]);
+  assert.equal(row.feesSol, 2.559);
+  assert.equal(row.mcUsd, 9780);
+  assert.equal(rowFromProps(tokenProps, [{ metric: 'marketCap', value: 9780 }]).feesSol, null);
+  assert.equal(rowFromProps(tokenProps, [{ metric: 'fees', value: NaN }]).feesSol, null);
 });
 
 test('isSolanaRow keeps only Solana rows', () => {

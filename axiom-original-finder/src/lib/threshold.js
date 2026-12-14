@@ -1,15 +1,15 @@
-// Market-cap threshold tracker: fires once per mint (design D7).
+// Threshold tracker (pair fees, SOL): fires once per mint (design D7).
 export function createThresholdTracker() {
-  const state = new Map(); // mint -> { mc, fired }
+  const state = new Map(); // mint -> { value, fired }
 
-  function update(mint, mcUsd, threshold) {
+  function update(mint, value, threshold) {
     let entry = state.get(mint);
     if (!entry) {
-      entry = { mc: null, fired: false };
+      entry = { value: null, fired: false };
       state.set(mint, entry);
     }
-    if (typeof mcUsd === 'number') entry.mc = mcUsd;
-    if (!entry.fired && typeof entry.mc === 'number' && entry.mc >= threshold) {
+    if (typeof value === 'number') entry.value = value;
+    if (!entry.fired && typeof entry.value === 'number' && entry.value >= threshold) {
       entry.fired = true;
       return true;
     }
@@ -19,7 +19,7 @@ export function createThresholdTracker() {
   function recheck(threshold) {
     const fired = [];
     for (const [mint, entry] of state) {
-      if (!entry.fired && typeof entry.mc === 'number' && entry.mc >= threshold) {
+      if (!entry.fired && typeof entry.value === 'number' && entry.value >= threshold) {
         entry.fired = true;
         fired.push(mint);
       }

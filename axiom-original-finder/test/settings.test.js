@@ -5,7 +5,7 @@ import { DEFAULTS, validate } from '../src/lib/settings.js';
 test('DEFAULTS', () => {
   assert.deepEqual(DEFAULTS, {
     enabled: true,
-    mcThresholdUsd: 5000,
+    feesThresholdSol: 1,
     descriptionThreshold: 0.6,
     ignoreCase: false,
     checkImage: true,
@@ -24,14 +24,16 @@ test('defaults are valid', () => {
   assert.deepEqual(validate(DEFAULTS), { ok: true, errors: {} });
 });
 
-test('threshold must be > 0 and <= 1e9', () => {
-  assert.equal(validate({ mcThresholdUsd: -5 }).ok, false);
-  assert.ok(validate({ mcThresholdUsd: -5 }).errors.mcThresholdUsd);
-  assert.equal(validate({ mcThresholdUsd: 0 }).ok, false);
-  assert.equal(validate({ mcThresholdUsd: 1e9 + 1 }).ok, false);
-  assert.equal(validate({ mcThresholdUsd: NaN }).ok, false);
-  assert.equal(validate({ mcThresholdUsd: '8000' }).ok, false);
-  assert.equal(validate({ mcThresholdUsd: 8000 }).ok, true);
+test('fees threshold must be > 0 and <= 10000', () => {
+  assert.equal(validate({ feesThresholdSol: -5 }).ok, false);
+  assert.ok(validate({ feesThresholdSol: -5 }).errors.feesThresholdSol);
+  assert.equal(validate({ feesThresholdSol: 0 }).ok, false);
+  assert.equal(validate({ feesThresholdSol: 10001 }).ok, false);
+  assert.equal(validate({ feesThresholdSol: NaN }).ok, false);
+  assert.equal(validate({ feesThresholdSol: '2' }).ok, false);
+  assert.equal(validate({ feesThresholdSol: 2.5 }).ok, true);
+  assert.equal(validate({ feesThresholdSol: 10000 }).ok, true);
+  assert.equal(validate({ mcThresholdUsd: 5000 }).ok, false);
 });
 
 test('descriptionThreshold must be within 0.3..1.0', () => {
